@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+ margin:0;
+ height:100vh;
+ background:linear-gradient(135deg,#ffafbd,#ffc3a0);
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ font-family:Poppins,sans-serif;
+ overflow:hidden;
+}
+
+.card{
+ background:white;
+ padding:35px 20px;
+ border-radius:25px;
+ text-align:center;
+ box-shadow:0 20px 40px rgba(0,0,0,.2);
+ width:340px;
+ max-width:92%;
+ position:relative;
+ z-index:2;
+}
+
+h1{font-size:24px;margin-bottom:25px;}
+
+.buttons{position:relative;height:160px;}
+
+button{
+ padding:12px 22px;
+ font-size:17px;
+ border-radius:30px;
+ border:none;
+ cursor:pointer;
+ transition:.2s;
+}
+
+#yesBtn{background:#ff4d6d;color:white;}
+#noBtn{background:#e0e0e0;color:#333;position:absolute;}
+
+#message{
+ margin-top:25px;
+ font-size:21px;
+ font-weight:500;
+}
+
+/* hearts */
+.heart{
+ position:absolute;
+ bottom:-20px;
+ animation:floatUp 6s linear infinite;
+}
+@keyframes floatUp{
+ to{transform:translateY(-110vh);opacity:0;}
+}
+
+/* shake */
+.shake{
+ animation:shake .3s;
+}
+@keyframes shake{
+ 0%{transform:translateX(0)}
+ 25%{transform:translateX(-5px)}
+ 50%{transform:translateX(5px)}
+ 75%{transform:translateX(-5px)}
+ 100%{transform:translateX(0)}
+}
+
+/* ring */
+#ring{
+ font-size:70px;
+ animation:pop .8s infinite alternate;
+}
+@keyframes pop{
+ to{transform:scale(1.2)}
+}
+
+@keyframes fall{
+ to{transform:translateY(110vh);opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="card">
+<h1 id="question"></h1>
+
+<div class="buttons">
+<button id="yesBtn">Yes</button>
+<button id="noBtn">No</button>
+</div>
+
+<div id="message"></div>
+</div>
+
+<audio id="bgMusic" loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8f6b4c2a5.mp3">
+</audio>
+
+<script>
+const partnerName="Your Love"; // CHANGE NAME
+const question=document.getElementById("question");
+question.innerText=`Will you be my Valentine, ${partnerName}? 🥹🎀`;
+
+const yesBtn=document.getElementById("yesBtn");
+const noBtn=document.getElementById("noBtn");
+const message=document.getElementById("message");
+const music=document.getElementById("bgMusic");
+const card=document.getElementById("card");
+
+let noCount=0;
+let startedMusic=false;
+
+const panicTexts=[
+ "WAIT 😭",
+ "STOP 🏃‍♂️",
+ "DON'T 😨",
+ "PLEASE 🥲",
+ "WHY 😭",
+ "NOOO 😱"
+];
+
+// music on first tap
+document.body.addEventListener("click",()=>{
+ if(!startedMusic){
+  music.play().catch(()=>{});
+  startedMusic=true;
+ }
+});
+
+// YES
+yesBtn.onclick=()=>{
+ message.innerHTML="I knew it 😭👉🏻👈🏻";
+ confetti();
+};
+
+// NO CLICK
+noBtn.onclick=()=>{
+ noCount++;
+ panic();
+
+ if(noCount===7){
+  noBtn.innerText="Accept my proposal 😡";
+  noBtn.style.background="#ff4d6d";
+  noBtn.style.color="white";
+  noBtn.style.transform="translate(0,0) scale(1)";
+ }
+
+ if(noCount>7){
+  finalAccept();
+ }
+};
+
+function panic(){
+ card.classList.add("shake");
+ setTimeout(()=>card.classList.remove("shake"),300);
+
+ if(navigator.vibrate) navigator.vibrate(200);
+
+ if(noCount<=6){
+  noBtn.innerText=panicTexts[noCount-1];
+  moveNo();
+  noBtn.style.transform+=` scale(${1-(noCount*0.12)})`;
+ }
+}
+
+// RUN AWAY
+function moveNo(){
+ const x=Math.random()*260-130;
+ const y=Math.random()*180-90;
+ noBtn.style.transform=`translate(${x}px,${y}px)`;
+}
+
+noBtn.addEventListener("mouseenter",()=>{
+ if(noCount<7) moveNo();
+});
+
+document.addEventListener("touchmove",(e)=>{
+ if(noCount>=7) return;
+ const t=e.touches[0];
+ const r=noBtn.getBoundingClientRect();
+ const d=Math.hypot(
+  t.clientX-(r.left+r.width/2),
+  t.clientY-(r.top+r.height/2)
+ );
+ if(d<90) moveNo();
+});
+
+// FINAL ACCEPT
+function finalAccept(){
+ yesBtn.style.display="none";
+ noBtn.style.display="none";
+ message.innerHTML="Typing...";
+ setTimeout(()=>{
+  message.innerHTML="Finally accepted 🫂😭<br><span id='ring'>💍</span>";
+  confetti();
+ },2000);
+}
+
+// hearts
+setInterval(()=>{
+ const h=document.createElement("div");
+ h.className="heart";
+ h.innerText="💖";
+ h.style.left=Math.random()*100+"vw";
+ h.style.fontSize=Math.random()*18+18+"px";
+ document.body.appendChild(h);
+ setTimeout(()=>h.remove(),6000);
+},450);
+
+// confetti
+function confetti(){
+ for(let i=0;i<80;i++){
+  const c=document.createElement("div");
+  c.innerText="🎀";
+  c.style.position="fixed";
+  c.style.left=Math.random()*100+"vw";
+  c.style.top="-20px";
+  c.style.fontSize="22px";
+  c.style.animation="fall 3s linear";
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(),3000);
+ }
+}
+</script>
+
+</body>
+</html>
